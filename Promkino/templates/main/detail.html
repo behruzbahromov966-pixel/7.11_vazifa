@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="card">
+    <img src="{{ movie.poster.url }}" class="card-img-top"
+         alt="Fissure in Sandstone"/>
+    <div class="card-body">
+        <h5 class="card-title">{{ movie.title }}</h5>
+        <p class="card-text">{{ movie.text }}</p>
+    </div>
+    <div class="card-footer">
+        {% if request.user.is_staff %}
+            <a href="{% url 'movie_update' movie.pk %}">✍️</a>
+            <a href="{% url 'movie_delete' movie.pk %}">🗑️</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock main %}

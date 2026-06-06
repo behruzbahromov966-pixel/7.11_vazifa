@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block main %}
+<form method="post">
+    {% csrf_token %}
+    <p><strong>{{ movie.title }}</strong> shu movieni rostdan ham o'chirmoqchimisiz? </p>
+    <button type="submit" class="btn btn-danger">Ha</button>
+    <a href="{% url 'detail' movie.pk %}">Yo'q</a>
+</form>
+{% endblock main %}
