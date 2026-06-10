@@ -1,9 +1,10 @@
 from django.urls import path
 
 from .views import (home, detail, by_category, moive_create, movie_delete, movie_update, category_update, category_delete,
-                    category_create)
+                    category_create, search)
 
 urlpatterns = [
+    path('search/', search, name="search"),
     path('', home, name='home'),
     path('movies/<int:movie_id>/', detail, name='detail'),
     path('categories/<int:category_id>/', by_category, name='by_category'),

@@ -26,8 +26,12 @@
                         >
                             {{ category.name }}
                             {% if request.user.is_staff %}
+                            {% if perms.main.change_category %}
                             <a href="{% url 'category_update' category.pk %}">✍️</a>
+                            {% endif %}
+                            {% if perms.main.delete_category %}
                             <a href="{% url 'category_delete' category.pk %}">🗑️</a>
+                            {% endif }
                             {% endif %}
                         </a>
                     </li>
@@ -39,6 +43,8 @@
             <a href="{% url 'logout_view' %}" class="hover:text-blue-600 font-medium">Log out</a>            </div>
             <div>
                 {% block content %}
+                    {% block pagination %}
+                    {% endblock pagination %}
                 {% endblock content %}
             </div>
         {% endblock main %}

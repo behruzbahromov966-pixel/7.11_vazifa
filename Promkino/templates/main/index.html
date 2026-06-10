@@ -1,20 +1,43 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="row row-cols-1 row-cols-md-3 g-4">
-    {% for movie in movies %}
-        <div class="col-3">
-            <div class="card h-100">
-                <img src="{{ movie.poster.url }}" class="card-img-top"
-                     alt="Fissure in Sandstone"/>
-                <div class="card-body">
-                    <h5 class="card-title">{{ movie.title }}</h5>
-                    <p class="card-text">{{ movie.text }}</p>
-                </div>
-                <div class="card-footer">
-                    <a href="{% url 'detail' movie.pk %}" class="btn btn-primary" data-mdb-ripple-init>Batafsil</a>
-                </div>
+    {% for movie in page.object_list %}
+    <div class="col-3">
+        <div class="card h-100">
+            <img src="{{ movie.poster.url }}" class="card-img-top"
+                 alt="Fissure in Sandstone"/>
+            <div class="card-body">
+                <h5 class="card-title">{{ movie.title }}</h5>
+                <p class="card-text">{{ movie.text }}</p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'detail' movie.pk %}" class="btn btn-primary" data-mdb-ripple-init>Batafsil</a>
             </div>
         </div>
+    </div>
     {% endfor %}
 </div>
+{% block pagination %}
+
+{% if page.has_other_pages %}
+<nav aria-label="Page navigation example">
+    <ul class="pagination">
+        {% if page.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        {% for p_num in page.paginator.page_range %}
+        {% if page.number == p_num %}
+                <li class="page-item"><a class="page-link">{{ p_num }}</a></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="?=page={{ p_num }}">{{ p_num }}</a></li>
+        {% endif %}
+        {% endfor %}
+        {% if page.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock pagination %}
 {% endblock content%}

@@ -1,8 +1,9 @@
-from multiprocessing import context
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpRequest
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.paginator import Paginator
+from django.db.models import Q
 
 from .models import Category, Movie
 from .forms import MovieForm, CategoryForm
@@ -11,13 +12,18 @@ from .forms import MovieForm, CategoryForm
 def home(request: HttpRequest):
     categories = Category.objects.all()
     movies = Movie.objects.all()
+
+    p = Paginator(movies, 2)
+    page = p.page(request.GET.get('page', 1))
     context = {
         "categories": categories,
-        'movies': movies
+        'page': page
     }
 
     return render(request, 'main/index.html', context)
 
+@login_required(login_url='home')
+@permission_required('main.view_movie')
 def detail(request: HttpRequest, movie_id):
     categories = Category.objects.all()
     movie = get_object_or_404(Movie, pk=movie_id)
@@ -39,7 +45,8 @@ def by_category(request: HttpRequest, category_id):
     return render(request, 'main/index.html',context)
 
 # Category CRUD -----------------------------------------------------
-
+@login_required(login_url='home')
+@permission_required('main.add_category')
 def category_create(request):
     if request.method =='POST':
         form = CategoryForm(request.POST)
@@ -56,6 +63,8 @@ def category_create(request):
 
     return render(request, 'main/category_form.html', context)
 
+@login_required(login_url='home')
+@permission_required('main.change_category')
 def category_update(request, category_id):
     category = get_object_or_404(Category, pk=category_id)
     if request.method == 'POST':
@@ -74,6 +83,8 @@ def category_update(request, category_id):
 
     return render(request, 'main/category_update.html', context)
 
+@login_required(login_url='home')
+@permission_required('main.delete_category')
 def category_delete(request, category_id):
     category = get_object_or_404(Category, pk=category_id)
     if request.method == 'POST':
@@ -84,6 +95,8 @@ def category_delete(request, category_id):
 # Category CRUD -----------------------------------------------------
 # Movie CRUD -----------------------------------------------------
 
+@login_required(login_url='home')
+@permission_required('main.add_movie')
 def moive_create(request: HttpRequest):
     if request.method == 'POST':
         form = MovieForm(data=request.POST, files=request.FILES)
@@ -100,6 +113,8 @@ def moive_create(request: HttpRequest):
 
     return render(request, 'main/movie_form.html', context)
 
+@login_required(login_url='home')
+@permission_required('main.change_movie')
 def movie_update(request: HttpRequest, movie_id):
     movie = get_object_or_404(Movie, pk=movie_id)
     if request.method == 'POST':
@@ -117,6 +132,8 @@ def movie_update(request: HttpRequest, movie_id):
 
     return render(request, 'main/movie_update.html', context)
 
+@login_required(login_url='home')
+@permission_required('main.delete_movie')
 def movie_delete(request: HttpRequest, movie_id):
     movie = get_object_or_404(Movie, pk=movie_id)
     if request.method == 'POST':
@@ -126,4 +143,17 @@ def movie_delete(request: HttpRequest, movie_id):
     return render(request, 'main/movie_delete.html', {'movie': movie})
 # Movie CRUD -----------------------------------------------------
 
+def search(request:HttpRequest):
+    text = request.GET.get('q')
+    movies = Movie.objects.filter(
+        Q(title_icontains=text)|
+        Q(poster_icontains=text)|
+        Q(text_icontains=text)
+    )
+    p = Paginator(movies, 2)
+    page = p.page(request.GET.get('page', 1))
+    context = {
+        'page': page
+    }
 
+    return render(request, 'main/index.html', context)

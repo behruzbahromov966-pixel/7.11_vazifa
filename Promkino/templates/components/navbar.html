@@ -11,12 +11,16 @@
                         <a class="nav-link active" aria-current="page" href="#">Home</a>
                     </li>
                     {% if request.user.is_staff %}
+                    {% if perms.main.add_category %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'category_create' %}">Kategoriya qo'shish</a>
                     </li>
+                    {% endif %}
+                    {% if perms.main.add_movie %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'movie_create' %}">Movie qo'shish</a>
                     </li>
+                    {% endif %}
                     {% endif %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button"
@@ -31,5 +35,9 @@
                     </li>
                 </ul>
             </div>
+            <form class="d-flex" action="{% url 'search' %}">
+                <input  name="q" class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+                <button class="btn btn-outline-success" type="submit">Search</button>
+            </form>
         </div>
     </nav>

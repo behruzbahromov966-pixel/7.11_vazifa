@@ -9,8 +9,12 @@
     </div>
     <div class="card-footer">
         {% if request.user.is_staff %}
-            <a href="{% url 'movie_update' movie.pk %}">✍️</a>
-            <a href="{% url 'movie_delete' movie.pk %}">🗑️</a>
+        {% if perms.main.change_movie %}
+        <a href="{% url 'movie_update' movie.pk %}">✍️</a>
+        {% endif %}
+        {% if perms.main.delete_movie %}
+        <a href="{% url 'movie_delete' movie.pk %}">🗑️</a>
+        {% endif %}
         {% endif %}
     </div>
 </div>
